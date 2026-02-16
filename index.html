@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groot's Care Tracker 🌱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #667eea;
+            --bg-secondary: #764ba2;
+            --card-bg: white;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #e5e7eb;
+            --accent-blue: #3b82f6;
+            --accent-green: #22c55e;
+            --shadow: rgba(0,0,0,0.3);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1e1b4b;
+            --bg-secondary: #312e81;
+            --card-bg: #2d2d2d;
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --border-color: #4b5563;
+            --shadow: rgba(0,0,0,0.6);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 60px var(--shadow);
+            text-align: center;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .groot-emoji {
+            font-size: 64px;
+            margin-bottom: 10px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: var(--border-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .thirst-meter {
+            background: var(--border-color);
+            border-radius: 16px;
+            height: 40px;
+            overflow: hidden;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .thirst-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            border-radius: 16px;
+            transition: all 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .thirst-fill.warning {
+            background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+        }
+
+        .thirst-fill.critical {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .groot-says {
+            background: #ede9fe;
+            border-left: 4px solid #8b5cf6;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            font-style: italic;
+            color: #5b21b6;
+        }
+
+        [data-theme="dark"] .groot-says {
+            background: #3b2167;
+            color: #c4b5fd;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        input[type="text"], input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .achievements {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .achievement {
+            background: var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .achievement.unlocked {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(251, 191, 36, 0.4);
+        }
+
+        .achievement-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .achievement-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .achievement-desc {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .photo-card {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: var(--border-color);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.05);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-card .photo-date {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .growth-chart {
+            margin-top: 20px;
+        }
+
+        .growth-entry {
+            background: var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-entry {
+            background: var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .share-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .notification-banner {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-green);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: top 0.3s ease;
+            z-index: 2000;
+            text-align: center;
+        }
+
+        .notification-banner.show {
+            top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 0;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification-banner" id="notificationBanner"></div>
+
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+            <span class="groot-emoji">🌱</span>
+            <h1>Groot's Care Tracker</h1>
+            <p class="subtitle">Keeping your succulent happy since Feb 12, 2026</p>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('overview')">📊 Overview</button>
+                <button class="tab" onclick="switchTab('photos')">📷 Photos</button>
+                <button class="tab" onclick="switchTab('growth')">📏 Growth</button>
+                <button class="tab" onclick="switchTab('achievements')">🏆 Achievements</button>
+                <button class="tab" onclick="switchTab('history')">📜 History</button>
+            </div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="tab-overview" class="tab-content active">
+            <div class="card">
+                <h2>Thirst Level</h2>
+                <div class="thirst-meter">
+                    <div class="thirst-fill" id="thirstFill">
+                        <span id="thirstText"></span>
+                    </div>
+                </div>
+
+                <div class="status-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Current Streak</div>
+                        <div class="stat-value" id="currentStreak">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Total Waters</div>
+                        <div class="stat-value" id="totalWaters">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Days Until</div>
+                        <div class="stat-value" id="daysUntil">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Last Caretaker</div>
+                        <div class="stat-value" id="lastCaretaker" style="font-size: 16px;">-</div>
+                    </div>
+                </div>
+
+                <div class="groot-says" id="grootMessage">
+                    "I am Groot!" 🌱
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="caretakerName" placeholder="Your name (e.g., Alex, Jamie)">
+                </div>
+
+                <button class="btn" onclick="waterGroot()">
+                    💧 Water Groot Now!
+                </button>
+
+                <button class="btn btn-secondary" onclick="openShareModal()" style="margin-top: 10px;">
+                    🔗 Share Status
+                </button>
+
+                <button class="btn btn-secondary" onclick="requestNotificationPermission()" id="notifButton" style="margin-top: 10px;">
+                    🔔 Enable Notifications
+                </button>
+            </div>
+        </div>
+
+        <!-- Photos Tab -->
+        <div id="tab-photos" class="tab-content">
+            <div class="card">
+                <h2>Photo Gallery</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">Track Groot's growth with photos!</p>
+
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('photoInput').click()">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📸</div>
+                    <div style="font-weight: 600; margin-bottom: 5px;">Upload a photo of Groot</div>
+                    <div style="font-size: 14px; color: var(--text-secondary);">Click or drag & drop</div>
+                    <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+                </div>
+
+                <div class="photo-gallery" id="photoGallery">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🌱</div>
+                        <div>No photos yet! Add your first photo of Groot.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Growth Tab -->
+        <div id="tab-growth" class="tab-content">
+            <div class="card">
+                <h2>Growth Tracker</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">Measure Groot's height over time</p>
+
+                <div class="input-group">
+                    <input type="number" id="heightInput" placeholder="Height (cm)" step="0.1">
+                    <button class="btn" onclick="addGrowthMeasurement()" style="width: auto; padding: 12px 24px;">
+                        Add Measurement
+                    </button>
+                </div>
+
+                <div class="growth-chart" id="growthChart">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📏</div>
+                        <div>No measurements yet! Track Groot's growth.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements Tab -->
+        <div id="tab-achievements" class="tab-content">
+            <div class="card">
+                <h2>Achievements</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">Unlock badges by taking great care of Groot!</p>
+
+                <div class="achievements" id="achievementsGrid">
+                    <!-- Achievements will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="tab-history" class="tab-content">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Watering History</h2>
+                    <button class="btn btn-secondary" onclick="clearLog()" style="width: auto; padding: 8px 16px; font-size: 14px;">
+                        Clear History
+                    </button>
+                </div>
+
+                <div id="logEntries">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📜</div>
+                        <div>No watering history yet. Give Groot some love!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeShareModal()">×</button>
+            <h2>Share Groot's Status</h2>
+            <p style="color: var(--text-secondary); margin: 15px 0;">Let your girlfriend know how Groot is doing!</p>
+
+            <div id="shareMessage" style="background: var(--border-color); padding: 15px; border-radius: 8px; margin: 20px 0; font-family: monospace; font-size: 14px;">
+                <!-- Share message will be generated here -->
+            </div>
+
+            <div class="share-buttons">
+                <button class="btn" onclick="shareViaSMS()">📱 Text Message</button>
+                <button class="btn btn-secondary" onclick="copyShareLink()">📋 Copy Text</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Modal -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content" style="max-width: 90%; max-height: 90%;">
+            <button class="modal-close" onclick="closePhotoModal()">×</button>
+            <img id="modalPhoto" style="width: 100%; border-radius: 12px; margin-top: 20px;">
+            <p id="modalPhotoDate" style="text-align: center; margin-top: 15px; color: var(--text-secondary);"></p>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'grootCareData';
+        const PURCHASE_DATE = new Date('2026-02-12');
+        const WATERING_INTERVAL = 7;
+
+        // Groot's messages
+        const grootMessages = {
+            happy: [
+                "I am Groot! (Translation: I'm feeling great!)",
+                "I am Groot! (Translation: Thanks for taking care of me!)",
+                "I am Groot! (Translation: Life is good!)",
+                "I am Groot! (Translation: You're the best!)"
+            ],
+            content: [
+                "I am Groot! (Translation: I'm doing okay!)",
+                "I am Groot! (Translation: All good here!)",
+                "I am Groot! (Translation: Feeling fine!)"
+            ],
+            thirsty: [
+                "I am Groot? (Translation: Getting a bit thirsty here...)",
+                "I am Groot... (Translation: Could use some water soon...)",
+                "I am Groot! (Translation: Don't forget about me!)"
+            ],
+            veryThirsty: [
+                "I AM GROOT! (Translation: WATER ME PLEASE!)",
+                "I am Groot!! (Translation: I'm really thirsty now!)",
+                "I am Groot!? (Translation: Did you forget about me!?)"
+            ],
+            justWatered: [
+                "I am Groot! (Translation: Ahhhh, refreshing!)",
+                "I am Groot! (Translation: Thank you so much!)",
+                "I am Groot! (Translation: That hit the spot!)",
+                "I am Groot! (Translation: You're amazing!)"
+            ]
+        };
+
+        // Achievements definition
+        const achievements = [
+            { id: 'first_water', icon: '💧', title: 'First Drop', desc: 'Water Groot for the first time', check: (data) => data.wateringLog.length >= 1 },
+            { id: 'week_streak', icon: '🔥', title: 'Week Warrior', desc: 'Water on time for 1 week', check: (data) => data.currentStreak >= 1 },
+            { id: 'month_streak', icon: '⭐', title: 'Monthly Master', desc: 'Water on time for 4 weeks', check: (data) => data.currentStreak >= 4 },
+            { id: 'first_photo', icon: '📸', title: 'Photographer', desc: 'Upload first photo', check: (data) => data.photos && data.photos.length >= 1 },
+            { id: 'growth_tracker', icon: '📏', title: 'Growth Guru', desc: 'Track growth 3 times', check: (data) => data.growth && data.growth.length >= 3 },
+            { id: 'ten_waters', icon: '💦', title: 'Hydration Hero', desc: 'Water Groot 10 times', check: (data) => data.wateringLog.length >= 10 },
+            { id: 'perfect_month', icon: '🏆', title: 'Perfect Parent', desc: 'Never miss a watering for 4 weeks', check: (data) => data.currentStreak >= 4 && data.wateringLog.length >= 4 },
+            { id: 'photo_album', icon: '🖼️', title: 'Memory Keeper', desc: 'Upload 10 photos', check: (data) => data.photos && data.photos.length >= 10 }
+        ];
+
+        // Initialize
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                return JSON.parse(stored);
+            }
+            return {
+                lastWatered: null,
+                wateringLog: [],
+                lastCaretaker: null,
+                photos: [],
+                growth: [],
+                currentStreak: 0,
+                longestStreak: 0,
+                theme: 'light',
+                notificationsEnabled: false
+            };
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const data = loadData();
+            const newTheme = data.theme === 'light' ? 'dark' : 'light';
+            data.theme = newTheme;
+            saveData(data);
+            applyTheme(newTheme);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('themeToggle').textContent = theme === 'light' ? '🌙' : '☀️';
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            if (tabName === 'achievements') {
+                renderAchievements();
+            } else if (tabName === 'photos') {
+                renderPhotos();
+            } else if (tabName === 'growth') {
+                renderGrowth();
+            }
+        }
+
+        // Calculate days since watering
+        function daysSinceWatering(lastWateredDate) {
+            if (!lastWateredDate) return null;
+            const now = new Date();
+            const last = new Date(lastWateredDate);
+            const diffTime = Math.abs(now - last);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        // Get random message
+        function getGrootMessage(category) {
+            const messages = grootMessages[category];
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
+        // Show notification banner
+        function showNotification(message) {
+            const banner = document.getElementById('notificationBanner');
+            banner.textContent = message;
+            banner.classList.add('show');
+            setTimeout(() => {
+                banner.classList.remove('show');
+            }, 3000);
+        }
+
+        // Update UI
+        function updateUI() {
+            const data = loadData();
+            const now = new Date();
+
+            let daysSince = 0;
+            let nextWateringDate;
+            
+            if (data.lastWatered) {
+                daysSince = daysSinceWatering(data.lastWatered);
+                const lastDate = new Date(data.lastWatered);
+                nextWateringDate = new Date(lastDate);
+                nextWateringDate.setDate(lastDate.getDate() + WATERING_INTERVAL);
+            } else {
+                nextWateringDate = new Date(PURCHASE_DATE);
+                nextWateringDate.setDate(PURCHASE_DATE.getDate() + WATERING_INTERVAL);
+                daysSince = daysSinceWatering(PURCHASE_DATE);
+            }
+
+            const daysUntil = Math.ceil((nextWateringDate - now) / (1000 * 60 * 60 * 24));
+            const thirstLevel = Math.min(100, Math.max(0, (daysSince / WATERING_INTERVAL) * 100));
+
+            // Update thirst meter
+            const thirstFill = document.getElementById('thirstFill');
+            const thirstText = document.getElementById('thirstText');
+            thirstFill.style.width = thirstLevel + '%';
+
+            thirstFill.classList.remove('warning', 'critical');
+            if (thirstLevel >= 90) {
+                thirstFill.classList.add('critical');
+                thirstText.textContent = '🚨 VERY THIRSTY!';
+            } else if (thirstLevel >= 70) {
+                thirstFill.classList.add('warning');
+                thirstText.textContent = '😰 Getting thirsty...';
+            } else if (thirstLevel >= 40) {
+                thirstText.textContent = '😊 Doing okay';
+            } else {
+                thirstText.textContent = '😄 Happy & hydrated!';
+            }
+
+            // Update stats
+            document.getElementById('currentStreak').textContent = data.currentStreak;
+            document.getElementById('totalWaters').textContent = data.wateringLog.length;
+            document.getElementById('lastCaretaker').textContent = data.lastCaretaker || '-';
+
+            if (daysUntil < 0) {
+                document.getElementById('daysUntil').textContent = Math.abs(daysUntil);
+                document.getElementById('daysUntil').parentElement.querySelector('.stat-label').textContent = 'OVERDUE';
+                document.getElementById('daysUntil').style.color = '#ef4444';
+            } else {
+                document.getElementById('daysUntil').textContent = daysUntil;
+                document.getElementById('daysUntil').parentElement.querySelector('.stat-label').textContent = 'Days Until';
+                document.getElementById('daysUntil').style.color = 'var(--accent-blue)';
+            }
+
+            // Update Groot's message
+            let grootMessage;
+            if (data.justWatered) {
+                grootMessage = getGrootMessage('justWatered');
+                setTimeout(() => {
+                    data.justWatered = false;
+                    saveData(data);
+                    updateUI();
+                }, 5000);
+            } else if (thirstLevel >= 90) {
+                grootMessage = getGrootMessage('veryThirsty');
+            } else if (thirstLevel >= 70) {
+                grootMessage = getGrootMessage('thirsty');
+            } else if (thirstLevel >= 40) {
+                grootMessage = getGrootMessage('content');
+            } else {
+                grootMessage = getGrootMessage('happy');
+            }
+            document.getElementById('grootMessage').textContent = grootMessage;
+
+            // Update history
+            updateLog(data.wateringLog);
+
+            // Update notification button
+            if (data.notificationsEnabled) {
+                document.getElementById('notifButton').textContent = '✅ Notifications Enabled';
+                document.getElementById('notifButton').disabled = true;
+            }
+        }
+
+        // Water Groot
+        function waterGroot() {
+            const caretakerInput = document.getElementById('caretakerName');
+            const caretakerName = caretakerInput.value.trim() || 'Anonymous';
+
+            const data = loadData();
+            const now = new Date();
+
+            // Calculate if this maintains the streak
+            if (data.lastWatered) {
+                const daysSince = daysSinceWatering(data.lastWatered);
+                if (daysSince <= WATERING_INTERVAL + 1) { // Allow 1 day grace period
+                    data.currentStreak++;
+                    if (data.currentStreak > data.longestStreak) {
+                        data.longestStreak = data.currentStreak;
+                    }
+                } else {
+                    data.currentStreak = 1;
+                }
+            } else {
+                data.currentStreak = 1;
+            }
+
+            data.lastWatered = now.toISOString();
+            data.lastCaretaker = caretakerName;
+            data.wateringLog.unshift({
+                date: now.toISOString(),
+                caretaker: caretakerName
+            });
+            data.justWatered = true;
+
+            if (data.wateringLog.length > 50) {
+                data.wateringLog = data.wateringLog.slice(0, 50);
+            }
+
+            saveData(data);
+            updateUI();
+
+            showNotification('✨ Groot has been watered! Great job!');
+
+            // Check for new achievements
+            checkAchievements();
+
+            // Schedule next notification
+            if (data.notificationsEnabled) {
+                scheduleNotification();
+            }
+        }
+
+        // Update log display
+        function updateLog(log) {
+            const logContainer = document.getElementById('logEntries');
+            
+            if (log.length === 0) {
+                logContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📜</div><div>No watering history yet. Give Groot some love!</div></div>';
+                return;
+            }
+
+            logContainer.innerHTML = log.map(entry => {
+                const date = new Date(entry.date);
+                return `
+                    <div class="log-entry">
+                        <span>${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+                        <span style="font-weight: 600; color: var(--accent-blue);">${entry.caretaker}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Clear log
+        function clearLog() {
+            if (confirm('Are you sure you want to clear the watering history?')) {
+                const data = loadData();
+                data.wateringLog = [];
+                saveData(data);
+                updateUI();
+            }
+        }
+
+        // Photo upload
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = loadData();
+                data.photos = data.photos || [];
+                data.photos.unshift({
+                    data: e.target.result,
+                    date: new Date().toISOString()
+                });
+
+                if (data.photos.length > 50) {
+                    data.photos = data.photos.slice(0, 50);
+                }
+
+                saveData(data);
+                renderPhotos();
+                showNotification('📸 Photo added!');
+                checkAchievements();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Render photos
+        function renderPhotos() {
+            const data = loadData();
+            const gallery = document.getElementById('photoGallery');
+
+            if (!data.photos || data.photos.length === 0) {
+                gallery.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🌱</div><div>No photos yet! Add your first photo of Groot.</div></div>';
+                return;
+            }
+
+            gallery.innerHTML = data.photos.map((photo, index) => {
+                const date = new Date(photo.date);
+                return `
+                    <div class="photo-card" onclick="openPhotoModal(${index})">
+                        <img src="${photo.data}" alt="Groot photo">
+                        <div class="photo-date">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Photo modal
+        function openPhotoModal(index) {
+            const data = loadData();
+            const photo = data.photos[index];
+            const date = new Date(photo.date);
+
+            document.getElementById('modalPhoto').src = photo.data;
+            document.getElementById('modalPhotoDate').textContent = date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.getElementById('photoModal').classList.add('active');
+        }
+
+        function closePhotoModal() {
+            document.getElementById('photoModal').classList.remove('active');
+        }
+
+        // Growth tracking
+        function addGrowthMeasurement() {
+            const input = document.getElementById('heightInput');
+            const height = parseFloat(input.value);
+
+            if (!height || height <= 0) {
+                alert('Please enter a valid height in cm');
+                return;
+            }
+
+            const data = loadData();
+            data.growth = data.growth || [];
+            data.growth.unshift({
+                height: height,
+                date: new Date().toISOString()
+            });
+
+            if (data.growth.length > 100) {
+                data.growth = data.growth.slice(0, 100);
+            }
+
+            saveData(data);
+            input.value = '';
+            renderGrowth();
+            showNotification('📏 Growth measurement added!');
+            checkAchievements();
+        }
+
+        // Render growth
+        function renderGrowth() {
+            const data = loadData();
+            const chart = document.getElementById('growthChart');
+
+            if (!data.growth || data.growth.length === 0) {
+                chart.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📏</div><div>No measurements yet! Track Groot\'s growth.</div></div>';
+                return;
+            }
+
+            const sorted = [...data.growth].reverse(); // Oldest first
+            chart.innerHTML = sorted.map((measurement, index) => {
+                const date = new Date(measurement.date);
+                const growth = index > 0 ? (measurement.height - sorted[index - 1].height).toFixed(1) : 0;
+                return `
+                    <div class="growth-entry">
+                        <div>
+                            <div style="font-weight: 600; font-size: 18px;">${measurement.height} cm</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            ${growth > 0 ? `<div style="color: var(--accent-green); font-weight: 600;">+${growth} cm</div>` : ''}
+                            ${growth < 0 ? `<div style="color: #ef4444; font-weight: 600;">${growth} cm</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Achievements
+        function renderAchievements() {
+            const data = loadData();
+            const grid = document.getElementById('achievementsGrid');
+
+            grid.innerHTML = achievements.map(achievement => {
+                const unlocked = achievement.check(data);
+                return `
+                    <div class="achievement ${unlocked ? 'unlocked' : ''}">
+                        <div class="achievement-icon">${achievement.icon}</div>
+                        <div class="achievement-title">${achievement.title}</div>
+                        <div class="achievement-desc">${achievement.desc}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkAchievements() {
+            const data = loadData();
+            data.unlockedAchievements = data.unlockedAchievements || [];
+
+            achievements.forEach(achievement => {
+                if (achievement.check(data) && !data.unlockedAchievements.includes(achievement.id)) {
+                    data.unlockedAchievements.push(achievement.id);
+                    showNotification(`🏆 Achievement Unlocked: ${achievement.title}!`);
+                }
+            });
+
+            saveData(data);
+        }
+
+        // Share functionality
+        function openShareModal() {
+            const data = loadData();
+            const now = new Date();
+            
+            let nextWateringDate;
+            if (data.lastWatered) {
+                const lastDate = new Date(data.lastWatered);
+                nextWateringDate = new Date(lastDate);
+                nextWateringDate.setDate(lastDate.getDate() + WATERING_INTERVAL);
+            } else {
+                nextWateringDate = new Date(PURCHASE_DATE);
+                nextWateringDate.setDate(PURCHASE_DATE.getDate() + WATERING_INTERVAL);
+            }
+
+            const daysUntil = Math.ceil((nextWateringDate - now) / (1000 * 60 * 60 * 24));
+            
+            let statusEmoji = '😄';
+            let statusText = 'happy and hydrated';
+            
+            if (daysUntil < 0) {
+                statusEmoji = '🚨';
+                statusText = `OVERDUE by ${Math.abs(daysUntil)} days`;
+            } else if (daysUntil <= 1) {
+                statusEmoji = '😰';
+                statusText = 'needs water soon';
+            } else if (daysUntil <= 3) {
+                statusEmoji = '😊';
+                statusText = 'doing okay';
+            }
+
+            const message = `🌱 Groot Update ${statusEmoji}
+
+Status: ${statusText}
+Next watering: ${nextWateringDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+Current streak: ${data.currentStreak} weeks
+Last watered by: ${data.lastCaretaker || 'no one yet'}
+
+I am Groot! 💚`;
+
+            document.getElementById('shareMessage').textContent = message;
+            document.getElementById('shareModal').classList.add('active');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+
+        function shareViaSMS() {
+            const message = document.getElementById('shareMessage').textContent;
+            const encoded = encodeURIComponent(message);
+            window.location.href = `sms:?&body=${encoded}`;
+        }
+
+        function copyShareLink() {
+            const message = document.getElementById('shareMessage').textContent;
+            navigator.clipboard.writeText(message).then(() => {
+                showNotification('📋 Copied to clipboard!');
+                closeShareModal();
+            });
+        }
+
+        // Notifications
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                alert('This browser does not support notifications');
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                const data = loadData();
+                data.notificationsEnabled = true;
+                saveData(data);
+                updateUI();
+                showNotification('🔔 Notifications enabled!');
+                scheduleNotification();
+            } else {
+                alert('Please enable notifications in your browser settings');
+            }
+        }
+
+        function scheduleNotification() {
+            const data = loadData();
+            if (!data.notificationsEnabled) return;
+
+            const now = new Date();
+            let nextWateringDate;
+            
+            if (data.lastWatered) {
+                const lastDate = new Date(data.lastWatered);
+                nextWateringDate = new Date(lastDate);
+                nextWateringDate.setDate(lastDate.getDate() + WATERING_INTERVAL);
+            } else {
+                nextWateringDate = new Date(PURCHASE_DATE);
+                nextWateringDate.setDate(PURCHASE_DATE.getDate() + WATERING_INTERVAL);
+            }
+
+            const timeUntil = nextWateringDate - now;
+
+            if (timeUntil > 0) {
+                setTimeout(() => {
+                    if (Notification.permission === 'granted') {
+                        new Notification('💧 Time to water Groot!', {
+                            body: 'I am Groot! (Translation: Water me please!)',
+                            icon: '🌱'
+                        });
+                    }
+                }, timeUntil);
+            }
+        }
+
+        // Drag and drop for photos
+        const uploadArea = document.getElementById('uploadArea');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.remove('dragover');
+            }, false);
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    const event = { target: { files: [file] } };
+                    handlePhotoUpload(event);
+                }
+            }
+        }, false);
+
+        // Initialize on load
+        const data = loadData();
+        applyTheme(data.theme || 'light');
+        updateUI();
+        setInterval(updateUI, 60000);
+
+        // Check if notifications should be scheduled
+        if (data.notificationsEnabled) {
+            scheduleNotification();
+        }
+    </script>
+</body>
+</html>
